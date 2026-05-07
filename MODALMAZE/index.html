@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pac-Man Grammar</title>
+    <style>
+        body { background: #000; color: #fff; font-family: sans-serif; text-align: center; margin: 0; overflow: hidden; touch-action: none; }
+        canvas { border: 2px solid #22f; background: #000; max-width: 95vw; max-height: 45vh; margin-top: 10px; }
+        #sentence-box { background: #000033; border: 2px solid #22f; padding: 10px; width: 90%; margin: 10px auto; border-radius: 8px; min-height: 40px; }
+        #controls { display: grid; grid-template-areas: ". u ." "l d r"; gap: 10px; justify-content: center; margin-top: 10px; }
+        .btn { width: 60px; height: 60px; background: #333; border: 2px solid #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; }
+        .btn:active { background: #ff0; color: #000; }
+        .u { grid-area: u; } .l { grid-area: l; } .d { grid-area: d; } .r { grid-area: r; }
+        .stats { color: #ff0; font-weight: bold; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div id="sentence-box"><div id="sentence">Cargando...</div></div>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <div class="stats">SCORE: <span id="score">0</span> | LIVES: <span id="lives">5</span></div>
+    <div id="controls">
+        <div class="btn u" onpointerdown="changeDir(0,-1)">▲</div>
+        <div class="btn l" onpointerdown="changeDir(-1,0)">◀</div>
+        <div class="btn d" onpointerdown="changeDir(0,1)">▼</div>
+        <div class="btn r" onpointerdown="changeDir(1,0)">▶</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const tileSize = 40;
+
+        // Importante: Los nombres deben ser EXACTOS a como los subiste a GitHub
+        const sounds = {
+            move: new Audio('pac_move.mp3.mp3'),
+            lose: new Audio('pac_lose.mp3.mp3')
+        };
+
+        const maze = [
+            [1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,0,0,0,0,1],
+            [1,0,1,1,0,1,1,1,0,1],
+            [1,0,0,0,0,0,0,0,0,1],
+            [1,1,0,1,1,1,0,1,1,1],
+            [1,0,0,0,0,0,0,0,0,1],
+            [1,1,1,1,0,1,1,1,1,1],
+            [1,0,0,0,0,0,0,0,0,1],
+            [1,0,1,1,1,1,1,1,0,1],
+            [1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        let player = { x: 1, y: 1, dx: 0, dy: 0 };
+
+        function changeDir(x, y) {
+            if (maze[player.y + y][player.x + x] === 0) {
+                player.dx = x; player.dy = y;
+                sounds.move.play().catch(() => {});
+            }
+        }
+
+        function update() {
+            if (maze[player.y + player.dy][player.x + player.dx] === 0) {
+                player.x += player.dx; player.y += player.dy;
+            }
+            // Si el Pac-Man se "pega" en una pared por error, lo resetea
+            if (maze[player.y][player.x] === 1) { player.x = 1; player.y = 1; }
+        }
+
+        function draw() {
+            ctx.fillStyle = '#000'; ctx.fillRect(0,0,400,400);
+            maze.forEach((row, y) => row.forEach((v, x) => {
+                if(v) { ctx.fillStyle = '#22f'; ctx.fillRect(x*tileSize+2, y*tileSize+2, tileSize-4, tileSize-4); }
+            }));
+            // Pac-Man
+            ctx.fillStyle = '#ff0'; ctx.beginPath();
+            ctx.arc(player.x*tileSize+20, player.y*tileSize+20, 15, 0.2*Math.PI, 1.8*Math.PI);
+            ctx.lineTo(player.x*tileSize+20, player.y*tileSize+20); ctx.fill();
+        }
+
+        setInterval(() => { update(); draw(); }, 160);
+        document.getElementById('sentence').innerText = "Visitors ________ feed the animals.";
+    </script>
+</body>
+</html>
